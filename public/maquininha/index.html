@@ -63,6 +63,9 @@ em.v{font-style:normal;color:var(--verde)}
 .topo .wrap{display:flex;justify-content:center;align-items:center;gap:8px 22px;min-height:38px;padding-top:6px;padding-bottom:6px;flex-wrap:wrap;text-align:center}
 .topo b{font-weight:700}
 .topo .sep{opacity:.4}
+.topo .tv-b{display:none}
+html[data-topo="B"] .topo .tv-a{display:none}
+html[data-topo="B"] .topo .tv-b{display:inline}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:40;background:rgba(10,15,13,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
@@ -525,16 +528,22 @@ body.cb-on .cashback{display:block}
   .caixa .cab{padding:20px 20px 14px}
 }
 </style>
+<script>
+/* Teste A/B do topo: hora par (Manaus) = A "cupom", hora ímpar = B "entrega". Fica fixo na sessão. ?topo=A ou ?topo=B força. */
+(function(){var v,q=(location.search.match(/[?&]topo=([AB])/)||[])[1];
+try{v=q||sessionStorage.getItem("ton_topo")}catch(e){}
+if(v!=="A"&&v!=="B"){var hr=+new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:"America/Manaus"}).format(new Date());v=hr%2?"B":"A";}
+try{sessionStorage.setItem("ton_topo",v)}catch(e){}
+window.TOPO=v;document.documentElement.setAttribute("data-topo",v);})();
+</script>
 </head>
 <body>
 
 <div class="topo">
   <div class="wrap">
-    <span>🏷️ <b>Cupom de desconto Ton: 30% OFF</b><span class="opc"> aplicado automaticamente</span></span>
-    <span class="sep">|</span>
-    <span>🚚 Pedindo hoje, chega <b class="js-entrega">em 3 a 7 dias úteis</b></span>
-    <span class="sep opc">|</span>
-    <span class="opc">Frete grátis para todo o Brasil</span>
+    <!-- Teste A/B do topo (desde 18/12/2026): hora par de Manaus = A, hora ímpar = B -->
+    <span class="tv tv-a">🏷️ <b>Cupom de desconto Ton: 30% OFF</b><span class="opc"> aplicado automaticamente</span></span>
+    <span class="tv tv-b">🚚 Pedindo hoje, chega <b class="js-entrega">em 3 a 7 dias úteis</b><span class="opc"> · frete grátis para todo o Brasil</span></span>
   </div>
 </div>
 
@@ -1070,7 +1079,7 @@ const ORIGEM = (()=>{
 })();
 
 /* ---- rastreio ---- */
-function px(n, d){ if (window.fbq) fbq(["Lead","Contact","ViewContent","InitiateCheckout"].includes(n) ? "track" : "trackCustom", n, d || {}); }
+function px(n, d){ d = Object.assign({topo: window.TOPO || "?"}, d || {}); if (window.fbq) fbq(["Lead","Contact","ViewContent","InitiateCheckout"].includes(n) ? "track" : "trackCustom", n, d); }
 function gConv(valor){ if (window.gtag && CFG.convGoogle) gtag("event","conversion",{send_to:CFG.convGoogle, value:valor||0, currency:"BRL"}); }
 
 /* ---- GyreHub: passo a passo (inicio → respostas → conclusão) ---- */
@@ -1257,7 +1266,7 @@ $("form").addEventListener("submit", async e=>{
   const m = MODELOS[modeloSel], url = linkCheckout(modeloSel), valor = num(m.por);
   const origem = [ORIGEM.utm_source, ORIGEM.utm_campaign, ORIGEM.utm_term].filter(Boolean).join(" / ") || "direto";
   const resumo = `${m.nome} (${m.por}${m.semCupom ? "" : " com cupom " + CFG.cupom}) · ${doc} · vende ${fat}` + (negocio ? ` · ${negocio}` : "")
-    + ` · origem: ${origem}` + (ORIGEM.gclid ? " · gclid: " + ORIGEM.gclid : "") + " · foi para o checkout da Ton";
+    + ` · origem: ${origem} · topo: ${window.TOPO || "?"}` + (ORIGEM.gclid ? " · gclid: " + ORIGEM.gclid : "") + " · foi para o checkout da Ton";
 
   px("Lead",{content_name:m.nome, value:valor, currency:"BRL"});
   gConv(valor);
