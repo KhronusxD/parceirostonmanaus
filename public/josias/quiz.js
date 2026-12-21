@@ -3,7 +3,7 @@
 const AT = {
   nome: "Josias",
   guia: "../img/josias.webp",
-  whatsapp: "5592984603260",   // <<< WhatsApp deste atendente
+  whatsapp: "5592993155508",   // <<< WhatsApp deste atendente
   codigo: "JOSIAS",       // vai na mensagem, pra rastrear de qual página veio
   gyrehub: "8ou2z6",     // slug do formulário no GyreHub (vazio desliga)
   /* Horário de atendimento, SEMPRE em hora de Manaus (UTC-4, sem horário de verão).
